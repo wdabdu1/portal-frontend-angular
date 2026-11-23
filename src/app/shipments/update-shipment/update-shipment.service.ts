@@ -42,6 +42,10 @@ export interface ShipmentDraftDocuments {
   initialDraftReceivedDate: string | null;
   finalDraftReceivedDate: string | null;
   finalDraftConfirmedDate: string | null;
+  cooInitialDraftReceivedDate: string | null;
+  cooRevisedDraftSentDate: string | null;
+  cooFinalStampedCopyDate: string | null;
+  cooNotRequired: boolean;
 }
 
 export interface ShipmentSsmo {

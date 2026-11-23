@@ -68,9 +68,25 @@
     </div>
 
     <div *ngIf="hasSection(detail.draftDocuments)" style="border: 1px solid #ddd; border-radius: 6px; margin-top: 1rem; padding: 16px;">
-      <h3 style="font-size: 14px; margin: 0 0 10px; color: #333;">Draft Documents</h3>
-      <div *ngFor="let e of entries(detail.draftDocuments)" style="font-size: 13px; padding: 3px 0;">
-        <span style="color:#888;">{{ formatLabel(e[0]) }}:</span> {{ formatValue(e[1]) }}
+      <h3 style="font-size: 14px; margin: 0 0 10px; color: #333;">Supplier Documents</h3>
+      <div style="display:flex; gap:24px; overflow-x:auto;">
+        <div style="min-width:220px; flex:1;">
+          <h4 style="font-size:13px; margin:0 0 10px; color:#333; border-bottom:1px solid #eee; padding-bottom:6px;">BL</h4>
+          <div style="font-size: 13px; padding: 3px 0;"><span style="color:#888;">Initial Draft Received:</span> {{ formatValue(detail.draftDocuments?.['initialDraftReceivedDate']) }}</div>
+          <div style="font-size: 13px; padding: 3px 0;"><span style="color:#888;">Revised Draft Sent:</span> {{ formatValue(detail.draftDocuments?.['finalDraftReceivedDate']) }}</div>
+          <div style="font-size: 13px; padding: 3px 0;"><span style="color:#888;">Final SWB / OBL Received:</span> {{ formatValue(detail.draftDocuments?.['finalDraftConfirmedDate']) }}</div>
+        </div>
+        <div style="min-width:220px; flex:1;">
+          <h4 style="font-size:13px; margin:0 0 10px; color:#333; border-bottom:1px solid #eee; padding-bottom:6px;">COO</h4>
+          <ng-container *ngIf="detail.draftDocuments?.['cooNotRequired']; else cooDates">
+            <div style="font-size: 13px; padding: 3px 0; color:#888;">Not required for this shipment</div>
+          </ng-container>
+          <ng-template #cooDates>
+            <div style="font-size: 13px; padding: 3px 0;"><span style="color:#888;">Initial Draft Received:</span> {{ formatValue(detail.draftDocuments?.['cooInitialDraftReceivedDate']) }}</div>
+            <div style="font-size: 13px; padding: 3px 0;"><span style="color:#888;">Revised Draft Sent:</span> {{ formatValue(detail.draftDocuments?.['cooRevisedDraftSentDate']) }}</div>
+            <div style="font-size: 13px; padding: 3px 0;"><span style="color:#888;">Final Stamped Copy:</span> {{ formatValue(detail.draftDocuments?.['cooFinalStampedCopyDate']) }}</div>
+          </ng-template>
+        </div>
       </div>
     </div>
 

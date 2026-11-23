@@ -60,7 +60,24 @@ export class UpdateShipment implements OnInit {
 
   forwarderForm = { forwarderId: null as number | null, actualShippingCost: null as number | null, currencyId: null as number | null, amountSaved: null as number | null, marineInsurance: false };
   acdForm = { processDate: '', costSettledDate: '', refNumber: '' };
-  draftDocumentsForm = { initialDraftReceivedDate: '', finalDraftReceivedDate: '', finalDraftConfirmedDate: '' };
+  draftDocumentsForm = {
+    initialDraftReceivedDate: '', finalDraftReceivedDate: '', finalDraftConfirmedDate: '',
+    cooInitialDraftReceivedDate: '', cooRevisedDraftSentDate: '', cooFinalStampedCopyDate: '', cooNotRequired: false
+  };
+
+  // Supplier documents are complete once the BL is final AND the COO is final (or flagged not required).
+  get supplierDocsComplete(): boolean {
+    const f = this.draftDocumentsForm;
+    return !!f.finalDraftConfirmedDate && (f.cooNotRequired || !!f.cooFinalStampedCopyDate);
+  }
+
+  onCooNotRequiredChange(checked: boolean): void {
+    if (checked) {
+      this.draftDocumentsForm.cooInitialDraftReceivedDate = '';
+      this.draftDocumentsForm.cooRevisedDraftSentDate = '';
+      this.draftDocumentsForm.cooFinalStampedCopyDate = '';
+    }
+  }
   supplierFullSetForm = { supplierInvoiceNo: '', supplierInvoiceDate: '', fsDispatchDate: '', fsDispatchedViaId: null as number | null, fsTrackingNumber: '', fsReceivedDate: '' };
   bankingForm = {
     senderBankId: null as number | null, osDocDispatchDate: '', osDocDispatchedViaId: null as number | null, osDocTrackingNumber: '',
@@ -96,7 +113,11 @@ export class UpdateShipment implements OnInit {
         if (detail.draftDocuments) this.draftDocumentsForm = {
           initialDraftReceivedDate: detail.draftDocuments.initialDraftReceivedDate ?? '',
           finalDraftReceivedDate: detail.draftDocuments.finalDraftReceivedDate ?? '',
-          finalDraftConfirmedDate: detail.draftDocuments.finalDraftConfirmedDate ?? ''
+          finalDraftConfirmedDate: detail.draftDocuments.finalDraftConfirmedDate ?? '',
+          cooInitialDraftReceivedDate: detail.draftDocuments.cooInitialDraftReceivedDate ?? '',
+          cooRevisedDraftSentDate: detail.draftDocuments.cooRevisedDraftSentDate ?? '',
+          cooFinalStampedCopyDate: detail.draftDocuments.cooFinalStampedCopyDate ?? '',
+          cooNotRequired: detail.draftDocuments.cooNotRequired ?? false
         };
         if (detail.supplierFullSet) this.supplierFullSetForm = {
           supplierInvoiceNo: detail.supplierFullSet.supplierInvoiceNo ?? '', supplierInvoiceDate: detail.supplierFullSet.supplierInvoiceDate ?? '',
@@ -312,7 +333,11 @@ export class UpdateShipment implements OnInit {
     this.genericSave('draftDocuments', () => this.service.saveDraftDocuments(this.shipmentId, {
       initialDraftReceivedDate: this.draftDocumentsForm.initialDraftReceivedDate || null,
       finalDraftReceivedDate: this.draftDocumentsForm.finalDraftReceivedDate || null,
-      finalDraftConfirmedDate: this.draftDocumentsForm.finalDraftConfirmedDate || null
+      finalDraftConfirmedDate: this.draftDocumentsForm.finalDraftConfirmedDate || null,
+      cooInitialDraftReceivedDate: this.draftDocumentsForm.cooNotRequired ? null : (this.draftDocumentsForm.cooInitialDraftReceivedDate || null),
+      cooRevisedDraftSentDate: this.draftDocumentsForm.cooNotRequired ? null : (this.draftDocumentsForm.cooRevisedDraftSentDate || null),
+      cooFinalStampedCopyDate: this.draftDocumentsForm.cooNotRequired ? null : (this.draftDocumentsForm.cooFinalStampedCopyDate || null),
+      cooNotRequired: this.draftDocumentsForm.cooNotRequired
     }), andNext);
   }
 

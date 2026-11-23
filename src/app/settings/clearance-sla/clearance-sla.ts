@@ -63,8 +63,8 @@ const DIVISION_LABELS: Record<string, string> = {
 // on those exact strings, so they can't be renamed at the source; this
 // only changes what the Settings page shows.
 const GROUP_ITEM_LABELS: Record<string, string> = {
-  'Final Draft Received': 'Final Draft Received from Supplier',
-  'Final Draft Confirmed': 'Final Draft Confirmed to Supplier',
+  'Final Draft Received': 'Final BL Confirmed (BL Revised Draft Sent)',
+  'Final Draft Confirmed': 'Final SWB / OBL Received',
   'FS Received': 'Original BL received from Supplier',
   'Original Shipment Set Received': 'Sender->Banking Doc Cycle'
 };

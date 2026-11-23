@@ -151,29 +151,57 @@
         </div>
       </div>
     </div>
-    <!-- Draft Documents -->
+    <!-- Supplier Documents (BL & COO) -->
     <div style="border: 1px solid #ddd; border-radius: 6px; margin-top: 1rem; overflow: hidden;">
       <div (click)="toggleSection('draftDocuments')" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #f7f7f7; cursor: pointer;">
-        <strong style="font-size: 14px;">Draft Documents</strong>
+        <strong style="font-size: 14px;">Supplier Documents</strong>
         <span [style.background]="sectionStatus('draftDocuments') === 'Saved' ? '#e6f4ea' : '#f0f0f0'" [style.color]="sectionStatus('draftDocuments') === 'Saved' ? '#1e7e34' : '#888'" style="padding: 2px 10px; border-radius: 4px; font-size: 12px;">{{ sectionStatus('draftDocuments') }}</span>
       </div>
       <div *ngIf="expandedSection === 'draftDocuments'" style="padding: 16px;">
         <div style="margin-bottom:10px;" (click)="$event.stopPropagation()">
           <app-section-lock-badge entityType="Shipment" [entityId]="shipmentId" sectionKey="draftDocuments" [lockInfo]="locks['draftDocuments']" (locked)="loadLocks()" (unlocked)="loadLocks()" />
         </div>
-        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
-          <div>
-            <label style="display:block; font-size:12px; color:#555;">Initial Draft Received</label>
-            <input type="date" [(ngModel)]="draftDocumentsForm.initialDraftReceivedDate" style="width:100%; padding:6px; box-sizing:border-box;" />
+        <div style="display:flex; gap:24px; overflow-x:auto;">
+          <!-- BL -->
+          <div style="min-width:220px; flex:1;">
+            <h4 style="font-size:13px; margin:0 0 10px; color:#333; border-bottom:1px solid #eee; padding-bottom:6px;">BL</h4>
+            <div style="margin-bottom:10px;">
+              <label style="display:block; font-size:12px; color:#555;">Initial Draft Received</label>
+              <input type="date" [(ngModel)]="draftDocumentsForm.initialDraftReceivedDate" style="width:100%; padding:6px; box-sizing:border-box;" />
+            </div>
+            <div style="margin-bottom:10px;">
+              <label style="display:block; font-size:12px; color:#555;">Revised Draft Sent</label>
+              <input type="date" [(ngModel)]="draftDocumentsForm.finalDraftReceivedDate" style="width:100%; padding:6px; box-sizing:border-box;" />
+            </div>
+            <div style="margin-bottom:10px;">
+              <label style="display:block; font-size:12px; color:#555;">Final SWB / OBL Received</label>
+              <input type="date" [(ngModel)]="draftDocumentsForm.finalDraftConfirmedDate" style="width:100%; padding:6px; box-sizing:border-box;" />
+            </div>
           </div>
-          <div>
-            <label style="display:block; font-size:12px; color:#555;">Final Draft Received</label>
-            <input type="date" [(ngModel)]="draftDocumentsForm.finalDraftReceivedDate" style="width:100%; padding:6px; box-sizing:border-box;" />
+          <!-- COO -->
+          <div style="min-width:220px; flex:1;">
+            <h4 style="font-size:13px; margin:0 0 10px; color:#333; border-bottom:1px solid #eee; padding-bottom:6px;">COO</h4>
+            <div style="margin-bottom:10px;">
+              <label style="display:block; font-size:12px; color:#555;">Initial Draft Received</label>
+              <input type="date" [(ngModel)]="draftDocumentsForm.cooInitialDraftReceivedDate" [disabled]="draftDocumentsForm.cooNotRequired" style="width:100%; padding:6px; box-sizing:border-box;" />
+            </div>
+            <div style="margin-bottom:10px;">
+              <label style="display:block; font-size:12px; color:#555;">Revised Draft Sent</label>
+              <input type="date" [(ngModel)]="draftDocumentsForm.cooRevisedDraftSentDate" [disabled]="draftDocumentsForm.cooNotRequired" style="width:100%; padding:6px; box-sizing:border-box;" />
+            </div>
+            <div style="margin-bottom:10px;">
+              <label style="display:block; font-size:12px; color:#555;">Final Stamped Copy</label>
+              <input type="date" [(ngModel)]="draftDocumentsForm.cooFinalStampedCopyDate" [disabled]="draftDocumentsForm.cooNotRequired" style="width:100%; padding:6px; box-sizing:border-box;" />
+            </div>
+            <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:#555; cursor:pointer;">
+              <input type="checkbox" [(ngModel)]="draftDocumentsForm.cooNotRequired" (ngModelChange)="onCooNotRequiredChange($event)" />
+              COO not required for this shipment
+            </label>
           </div>
-          <div>
-            <label style="display:block; font-size:12px; color:#555;">Final Draft Confirmed</label>
-            <input type="date" [(ngModel)]="draftDocumentsForm.finalDraftConfirmedDate" style="width:100%; padding:6px; box-sizing:border-box;" />
-          </div>
+        </div>
+        <div [style.background]="supplierDocsComplete ? '#e6f4ea' : '#fff8e1'" [style.color]="supplierDocsComplete ? '#1e7e34' : '#8a6d00'" style="margin-top:12px; padding:8px 12px; border-radius:4px; font-size:12px;">
+          <ng-container *ngIf="supplierDocsComplete">Supplier documents complete — BL final and {{ draftDocumentsForm.cooNotRequired ? 'COO not required' : 'COO final stamped copy received' }}.</ng-container>
+          <ng-container *ngIf="!supplierDocsComplete">Supplier documents not complete yet — the Full Set is only clearance-ready once the Final SWB / OBL{{ draftDocumentsForm.cooNotRequired ? '' : ' and the Final Stamped COO' }} {{ draftDocumentsForm.cooNotRequired ? 'is' : 'are' }} received.</ng-container>
         </div>
         <div style="margin-top:16px; display:flex; gap:8px;">
           <button (click)="saveDraftDocuments(false)" [disabled]="saving.draftDocuments || isLocked('draftDocuments')" style="padding:6px 14px; background:#eee; color:#333; border:none; border-radius:4px; cursor:pointer;">Save</button>
@@ -221,6 +249,9 @@
             <label style="display:block; font-size:12px; color:#555;">FS Received Date</label>
             <input type="date" [(ngModel)]="supplierFullSetForm.fsReceivedDate" style="width:100%; padding:6px; box-sizing:border-box;" />
           </div>
+        </div>
+        <div *ngIf="supplierFullSetForm.fsReceivedDate && !supplierDocsComplete" style="margin-top:10px; padding:8px 12px; border-radius:4px; background:#fff8e1; color:#8a6d00; font-size:12px;">
+          Heads-up: Supplier Documents (BL / COO) are not complete yet. A full set is not clearance-ready until both are final — it will keep showing as pending in Pipeline Health.
         </div>
         <div style="margin-top:16px; display:flex; gap:8px;">
           <button (click)="saveSupplierFullSet(false)" [disabled]="saving.supplierFullSet || isLocked('supplierFullSet')" style="padding:6px 14px; background:#eee; color:#333; border:none; border-radius:4px; cursor:pointer;">Save</button>
