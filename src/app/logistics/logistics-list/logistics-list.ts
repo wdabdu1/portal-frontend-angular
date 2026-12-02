@@ -64,6 +64,19 @@ export class LogisticsList implements OnInit {
 
   filters: Record<string, Set<string>> = {};
 
+  // Top filters: Business Unit dropdown + free-text search on BL No. / Category.
+  buFilter = '';
+  searchText = '';
+
+  get businessUnits(): string[] {
+    return [...new Set(this.allItems.map((i) => i.businessUnit).filter((b) => !!b))].sort((a, b) => a.localeCompare(b));
+  }
+
+  clearTopFilters(): void {
+    this.buFilter = '';
+    this.searchText = '';
+  }
+
   warehouses: LookupEntity[] = [];
   selectedItem: LogisticsItemRow | null = null;
   allocations: AllocationResponse[] = [];
@@ -163,6 +176,12 @@ export class LogisticsList implements OnInit {
 
   get items(): LogisticsItemRow[] {
     let filtered = applyFilters(this.allItems, this.filters, (r, col) => this.getValue(r, col));
+    if (this.buFilter) filtered = filtered.filter((i) => i.businessUnit === this.buFilter);
+    const term = this.searchText.trim().toLowerCase();
+    if (term) {
+      filtered = filtered.filter((i) =>
+        (i.blAwbNo ?? '').toLowerCase().includes(term) || (i.category ?? '').toLowerCase().includes(term));
+    }
     if (this.statusFilter === 'Pending') filtered = filtered.filter((i) => i.allocatedQty === 0);
     if (this.statusFilter === 'Partial') filtered = filtered.filter((i) => i.allocatedQty > 0 && i.remainingQty > 0);
     if (this.statusFilter === 'Completed') filtered = filtered.filter((i) => i.remainingQty <= 0);

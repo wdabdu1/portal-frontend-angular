@@ -6,7 +6,22 @@
     </button>
   </div>
   <p style="color: #888; font-size: 13px;">Items approaching or at clearance completion. Drag a column header to reorder it. Click the ▼ arrow to filter. Click a row to allocate quantities to warehouses.</p>
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2rem;">
+  <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-top: 1rem; padding: 10px 12px; background: #f7f7f7; border: 1px solid #e5e5e5; border-radius: 6px;">
+    <div>
+      <label style="display:block; font-size:12px; color:#555; margin-bottom:2px;">Business Unit</label>
+      <select [(ngModel)]="buFilter" style="padding: 6px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; min-width: 180px;">
+        <option value="">All BUs</option>
+        <option *ngFor="let bu of businessUnits" [value]="bu">{{ bu }}</option>
+      </select>
+    </div>
+    <div>
+      <label style="display:block; font-size:12px; color:#555; margin-bottom:2px;">Search BL No. or Category</label>
+      <input [(ngModel)]="searchText" placeholder="e.g. BL number or category" style="padding: 6px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; width: 260px; box-sizing: border-box;" />
+    </div>
+    <button *ngIf="buFilter || searchText" (click)="clearTopFilters()" style="padding: 6px 12px; background: transparent; color: #555; border: 1px solid #ccc; border-radius: 4px; cursor: pointer; font-size: 13px;">Clear</button>
+    <span style="font-size: 12px; color: #888; margin-left: auto;">{{ items.length }} item(s)</span>
+  </div>
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem;">
     <h2 style="font-size: 15px; font-weight: 600; color: #333; margin: 0;">Warehouse Allocation</h2>
     <select [(ngModel)]="statusFilter" style="padding: 6px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px;">
       <option value="Pending">Pending Allocation</option>
